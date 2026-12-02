@@ -670,7 +670,11 @@ pub fn paint_dro_readout(
     // fits, the machine coordinate at the right end. The name used to hold a
     // row of its own above the number — a whole text row spent on one
     // character, and the reason the cards were a third taller than they needed.
-    let line_y = rect.top() + theme::DRO_LINE_Y;
+    let line_y = if rect.height() > theme::DRO_CARD_HEIGHT_OFFSETS + 5.0 {
+        rect.top() + 26.0
+    } else {
+        rect.top() + theme::DRO_LINE_Y
+    };
     let font = FontId::monospace(layout.font_size);
     painter.text(
         egui::pos2(rect.left() + theme::DRO_INSET, line_y),
@@ -760,15 +764,15 @@ pub fn dro_line_layout(
 pub fn paint_dro_progress(ui: &Ui, rect: egui::Rect, dtg: f64, fraction: f64) {
     let painter = ui.painter_at(rect);
     painter.text(
-        rect.left_bottom() + Vec2::new(14.0, -15.0),
+        rect.left_bottom() + Vec2::new(14.0, -26.0),
         egui::Align2::LEFT_BOTTOM,
         format!("DTG {dtg:.3}"),
         FontId::monospace(theme::font_size(9.0)),
         theme::MUTED,
     );
     let track = egui::Rect::from_min_max(
-        egui::pos2(rect.left() + 14.0, rect.bottom() - 9.0),
-        egui::pos2(rect.right() - 14.0, rect.bottom() - 5.0),
+        egui::pos2(rect.left() + 14.0, rect.bottom() - 22.0),
+        egui::pos2(rect.right() - 14.0, rect.bottom() - 18.0),
     );
     painter.rect_filled(track, 2, theme::BORDER);
     if fraction > 0.0 {
@@ -810,7 +814,38 @@ fn paint_axis_card(app: &LincApp, ui: &Ui, axis: &str, rect: egui::Rect, compact
         true,
         app.reads_x_as_diameter(),
     );
+    let load_pct = app.snapshot.machine.servo_load.get(axis).copied();
     paint_dro_progress(ui, rect, dtg, fraction);
+    if let Some(load) = load_pct {
+        let painter = ui.painter_at(rect);
+        painter.text(
+            rect.right_bottom() + Vec2::new(-14.0, -26.0),
+            egui::Align2::RIGHT_BOTTOM,
+            format!("LOAD {load:.0}%"),
+            FontId::monospace(theme::font_size(9.0)),
+            theme::MUTED,
+        );
+        let load_track = egui::Rect::from_min_max(
+            egui::pos2(rect.left() + 14.0, rect.bottom() - 16.0),
+            egui::pos2(rect.right() - 14.0, rect.bottom() - 12.0),
+        );
+        painter.rect_filled(load_track, 2, theme::BORDER);
+        let clamped = (load / 120.0).clamp(0.0, 1.0) as f32;
+        if clamped > 0.0 {
+            let color = if load > 100.0 {
+                egui::Color32::from_rgb(220, 65, 65)
+            } else if load >= 80.0 {
+                egui::Color32::from_rgb(230, 180, 45)
+            } else {
+                egui::Color32::from_rgb(65, 195, 105)
+            };
+            let fill = egui::Rect::from_min_size(
+                load_track.min,
+                Vec2::new(load_track.width() * clamped, load_track.height()),
+            );
+            painter.rect_filled(fill, 2, color);
+        }
+    }
 }
 
 /// One load bar: the ruler runs green (0-80 %), yellow (80-100 %) and red

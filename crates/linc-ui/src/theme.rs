@@ -92,8 +92,8 @@ pub const DRO_LABEL_GAP: f32 = 8.0;
 /// The DTG line reads at the small end of the ramp.
 pub const DRO_SMALL_FONT: f32 = 12.0;
 /// Jog/MAIN axis card: one readout line, then the DTG line and the move bar.
-pub const DRO_CARD_HEIGHT: f32 = 66.0;
-pub const DRO_CARD_HEIGHT_COMPACT: f32 = 64.0;
+pub const DRO_CARD_HEIGHT: f32 = 81.0;
+pub const DRO_CARD_HEIGHT_COMPACT: f32 = 79.0;
 /// The Offsets page draws the same readout without the DTG line.
 pub const DRO_CARD_HEIGHT_OFFSETS: f32 = 44.0;
 /// Baseline layout is 1280x720. Text is enlarged slightly relative to the
